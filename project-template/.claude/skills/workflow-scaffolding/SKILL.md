@@ -58,8 +58,8 @@ The template already ships the files; the steps are what to fill in and verify.
    threshold in `vite.config.ts`. The `package.json` scripts the Makefile calls are
    `lint`, `format`, `format:check`, `typecheck`, `test`, `test:coverage`, `build` —
    keep those names. Then uncomment the `frontend` CI job, the `frontend-lint`
-   pre-commit hook and the npm/docker Dependabot entries, and copy `frontend-vue.md`
-   into `.claude/rules/`. For React use `--template react-ts` and skip that module.
+   pre-commit hook and the npm/docker Dependabot entries; `frontend-vue.md` is
+   already in `.claude/rules/` (for React use `--template react-ts` and delete it).
 
    Pin Node once: `.nvmrc` in the **repo root** (so `nvm install` works from
    where the user already is), the same floor in `engines`, and
@@ -149,6 +149,6 @@ The template already ships the files; the steps are what to fill in and verify.
 
 ## Path-scoped rules
 
-After copying rule modules into `.claude/rules/`, add `paths:` frontmatter to modules
+After pruning the modules that don't apply, add `paths:` frontmatter to modules
 that only apply to part of the codebase — e.g. `frontend-vue.md` scoped to
 `frontend/**`, `transactional-web.md` left global (it covers the whole request path).

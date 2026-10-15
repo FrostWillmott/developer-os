@@ -31,9 +31,10 @@ unless `DECISIONS.md` says otherwise.
 Status: TODO — what is implemented, what `make check` covers, what is next.
 
 ## Active rule modules
-<!-- documentation.md is on by default (README.md + DECISIONS.md upkeep) unless removed here. -->
-TODO: e.g. python-core, backend-fastapi, testing, config-hygiene, documentation,
-ci-pipeline. Every file in `.claude/rules/` applies.
+<!-- The template ships the full rules-library; delete the modules that don't
+     apply so only the ones you use load. documentation.md is on by default. -->
+TODO: e.g. delete frontend-vue (no frontend), data-engineering,
+transactional-web (no shared state). Every file left in `.claude/rules/` applies.
 
 ## Architecture
 <!--
