@@ -5,6 +5,16 @@ every commit. Newest entry at the top; see `rules-library/documentation.md`
 for the convention. Don't edit past entries; if a decision is reversed, add a
 new one that supersedes it.
 
+## 2026-10-15 — The template ships the full rules catalog, not a placeholder
+
+`project-template/.claude/rules/` carried a `_PUT_MODULES_HERE.txt` placeholder
+and `new-project.sh` copied a selected subset from `rules-library/` at scaffold
+time. The template now ships all of `rules-library/` directly, so a roll-out is
+self-contained: `new-project.sh` just copies the template and each project
+prunes the modules that don't apply. Supersedes the "pick only the modules you
+need" model — the trade-off is every project starts with the full catalog and
+must delete inapplicable modules (e.g. `frontend-vue`, `data-engineering`).
+
 ## 2026-10-09 — The template carries the downstream harness too, not only the rules
 
 The 2026-10-08 entry brought rule modules back from a downstream project; the
