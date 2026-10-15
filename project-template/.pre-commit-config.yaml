@@ -6,10 +6,25 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-toml
+      - id: check-json
+        # tsconfig files are JSONC (comments allowed); strict JSON parsing rejects them.
+        exclude: ^frontend/tsconfig.*\.json$
       - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
 
+  # Secrets never reach a commit. Complements .gitignore, which only covers
+  # whole files, not a key pasted into source. Project-specific false positives
+  # go in a `.gitleaks.toml` allowlist, never in a disabled hook.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # `rev` must equal the `ruff==` pin in pyproject.toml [dependency-groups] dev,
+  # so the hook and `make lint` cannot disagree. Bump both together.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.20
+    rev: v0.16.9
     hooks:
       - id: ruff
         args: [--fix]
@@ -24,3 +39,12 @@ repos:
         types: [python]
         pass_filenames: false
         args: [.]
+      # Enable when frontend/ exists: same gate as the backend, scoped to
+      # frontend/ so Python-only commits don't pay for it. Needs `npm ci` once.
+      # - id: frontend-lint
+      #   name: frontend lint + format
+      #   entry: bash -c 'cd frontend && npm run lint && npm run format:check'
+      #   language: system
+      #   files: ^frontend/
+      #   exclude: ^frontend/package-lock\.json$
+      #   pass_filenames: false
