@@ -1,0 +1,58 @@
+# Dependabot keeps the pins fresh; it is not the vulnerability gate — that is
+# the `audit` job in ci.yml (`uv audit`, plus `npm audit` once frontend/ exists),
+# which blocks merges. Dependabot updates the SHA pins of actions (and the
+# version comment next to them), image digests in Dockerfiles, and lockfiles.
+# Grouped so a week of bumps is one PR per ecosystem, not fifteen.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    # Don't propose a version the day it ships; CI would still catch a bad one,
+    # but a week of soak is cheap. Match `exclude-newer` in pyproject if set.
+    cooldown:
+      default-days: 7
+    groups:
+      python-minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: docker
+    directory: /
+    # Add `/frontend` (directories: [/, /frontend]) once frontend/Dockerfile exists.
+    schedule:
+      interval: weekly
+    ignore:
+      # Python's minor lives in .python-version and the image tag follows it.
+      # Moving a runtime is a coordinated change (version file + image tag
+      # together), not a Dependabot PR. Patch bumps and digest refreshes flow.
+      - dependency-name: python
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+      # Same for Node once a frontend image exists: its major lives in .nvmrc.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  # Enable when frontend/ exists.
+  # - package-ecosystem: npm
+  #   directory: /frontend
+  #   schedule:
+  #     interval: weekly
+  #   cooldown:
+  #     default-days: 7
+  #   groups:
+  #     npm-minor-and-patch:
+  #       update-types: ["minor", "patch"]
+  #   ignore:
+  #     # @types/node's major tracks the runtime (.nvmrc), not the newest release.
+  #     - dependency-name: "@types/node"
+  #       update-types: ["version-update:semver-major"]

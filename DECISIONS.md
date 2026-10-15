@@ -5,6 +5,34 @@ every commit. Newest entry at the top; see `rules-library/documentation.md`
 for the convention. Don't edit past entries; if a decision is reversed, add a
 new one that supersedes it.
 
+## 2026-10-09 — The template carries the downstream harness too, not only the rules
+
+The 2026-10-08 entry brought rule modules back from a downstream project; the
+same project had by then also grown the rest of its harness past the template:
+three `haiku` subagents (`scout`, `test-runner`, `doc-updater`), a `verify`
+skill for runtime verification, an `AGENTS.md`/`CLAUDE.md` split (shared guidance
+in `AGENTS.md`, `CLAUDE.md` = `@AGENTS.md` + Claude Code specifics, skills also
+reachable as `.agents/skills`), a verification matrix, a CI workflow with
+least-privilege `permissions`, `concurrency`, `timeout-minutes`, SHA-pinned
+actions and separate `backend` / `audit` / `docker` jobs, grouped Dependabot,
+gitleaks in pre-commit, `make audit` / `make env` / `make up` / `make ci`, a
+`pyproject.toml` that pins uv and the linter once, digest-pinned containers and
+a `.env.example` contract. All of that now lives in `project-template/`, so the
+"library → copies" principle extends from `rules-library/` to the whole
+template: a practice proven downstream is moved here and copied out, never left
+to drift in one repo. Project-specific content stayed behind: the `verify` skill
+ships as a skeleton with the report format and verdict rules, the frontend half
+of the Makefile, CI, pre-commit and Dependabot is dormant until `frontend/`
+exists, and the gitleaks allowlist, acceptance spec and handover notes are the
+project's own. `documentation.md` gains a `[PREFER]` "Proof of work" section
+(README "State" table, dated verification reports, `docs/handover.md`); its
+downstream copies need re-copying per the previous entry.
+
+The commit-message rule flips: agent use is not hidden, so session links and
+tool references in commit messages are fine when they help a reader; co-author
+trailers are still skipped. Hiding the tool contradicted a repo whose point is
+how to work with one.
+
 ## 2026-10-09 — `inherited-codebases.md` added: find the existing mechanism first
 
 Two incidents of the same shape: a harness default (standalone `ruff.toml`,
