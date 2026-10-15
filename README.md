@@ -42,7 +42,7 @@ there — safe to re-run.
 ./new-project.sh --list   # see available modules
 ```
 
-Then fill in the TODOs in the generated `CLAUDE.md` and run `make install`.
+Then fill in the TODOs in the generated `AGENTS.md` and run `make install`.
 
 ---
 
@@ -56,12 +56,18 @@ developer-os/
 ├── docs/
 │   └── harness-guide.md     ← how to build an effective AI harness
 ├── project-template/        ← starter kit copied into new repos
-│   ├── .claude/             ← rules/, hooks/, skills/, settings.json
-│   ├── .github/workflows/   ← CI: lint + type + test on push
-│   ├── Makefile             ← make install / check / fix / test
+│   ├── AGENTS.md            ← project-level agent guidance for any agent (TODOs to fill)
+│   ├── CLAUDE.md            ← @AGENTS.md + Claude Code specifics (rules, subagents, hooks)
+│   ├── .claude/             ← rules/, skills/ (scaffolding, audit-diff, verify),
+│   │                           agents/ (scout, test-runner, doc-updater), hooks/, settings.json
+│   ├── .agents/skills       ← symlink to .claude/skills for other agents
+│   ├── .github/             ← CI (backend / audit / docker jobs, SHA-pinned, least privilege) + Dependabot
+│   ├── Makefile             ← make install / check / fix / audit / up / ci
+│   ├── pyproject.toml       ← mypy strict, pytest + coverage threshold, uv floor, dev tools
 │   ├── ruff.toml            ← standalone linter config
-│   ├── .pre-commit-config.yaml
-│   ├── CLAUDE.md            ← project-level agent guidance (TODOs to fill)
+│   ├── .pre-commit-config.yaml  ← ruff, mypy, gitleaks, private-key / large-file checks
+│   ├── Dockerfile, docker-compose.yml  ← digest-pinned images, secrets from .env only
+│   ├── .env.example         ← configuration contract; `make env` fills the secrets
 │   └── DECISIONS.md         ← append-only decision log
 └── rules-library/           ← canonical rule modules
     ├── _LEVELS.md           ← the rule-level model

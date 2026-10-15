@@ -1,0 +1,53 @@
+# Minimal project file: the tool sections the template's Makefile, pre-commit
+# and CI rely on. Runtime dependencies are the project's business — add them
+# with `uv add <pkg>`. ruff is configured in the standalone ruff.toml.
+[project]
+name = "TODO-project-name"
+version = "0.1.0"
+# The floor this code supports, not the version it runs on — that is
+# `.python-version` (read by uv locally and in CI; the Dockerfile tag follows it).
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+# Every tool a Makefile target invokes through `uv run` is declared here —
+# `uv run` falls back to PATH, so an undeclared tool works on the machine that
+# has it globally and dies in CI with `Failed to spawn: <tool>`.
+dev = [
+    "mypy>=2.3.1",
+    "pre-commit>=4.6.2",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "pytest-cov>=7.1.0",
+    # Exact pin, and it must match `rev` for ruff-pre-commit in
+    # .pre-commit-config.yaml: a floating linter means CI can fail on the day a
+    # new rule lands, and pre-commit disagreeing with `make lint` is worse.
+    "ruff==0.16.9",
+]
+
+[tool.uv]
+# The one place the uv version floor is stated. uv refuses to run below it, and
+# CI reads it with `version-file: pyproject.toml`, resolving to the highest
+# release that satisfies it. A floor, not a pin: `uv audit` needs >= 0.12. A
+# Dockerfile's `ghcr.io/astral-sh/uv:<tag>` cannot read a file, so it names
+# one exact version that has to satisfy this floor; this field leads.
+required-version = ">=0.12.11"
+
+[tool.mypy]
+strict = true
+exclude = ["^frontend/", "^\\.venv/"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# Tests import the `app` package; if the project is not installed as a package,
+# the repo root has to be on sys.path.
+pythonpath = ["."]
+# Start where the first real suite lands and raise it; never lower it to pass.
+addopts = "--cov=app --cov-fail-under=70"
+
+[tool.coverage.run]
+# __init__.py files are only re-exports (testing.md); migrations live outside app/.
+omit = ["*/__init__.py"]
+# sysmon (Python 3.12's sys.monitoring) traces async coroutine bodies correctly;
+# the default ctrace tracer under-counts code awaited inside async routes.
+core = "sysmon"

@@ -61,9 +61,11 @@ exists only as prose in `CLAUDE.md` will eventually be violated.
 
 ## Context layers
 
-### 1. Static context — CLAUDE.md + always-on rules
+### 1. Static context — AGENTS.md / CLAUDE.md + always-on rules
 
-Loaded in every session. Always costs tokens.
+Loaded in every session. Always costs tokens. The template keeps the shared part in
+`AGENTS.md` (read by any agent) and makes `CLAUDE.md` a one-line include (`@AGENTS.md`)
+plus the Claude Code specifics: rule autoloading, the shipped subagents, hooks.
 
 **Belongs here:**
 - Project commands (`make check`, `make fix`)
@@ -106,10 +108,12 @@ Skills load on explicit invocation (e.g. `/workflow-scaffolding`) or when the ag
 them relevant via `description` and `when_to_use` in the frontmatter.
 
 ```
-.claude/skills/
-├── workflow-scaffolding/
+.claude/skills/            # also reachable as .agents/skills (symlink) for other agents
+├── workflow-scaffolding/  # project start: toolchain, CI, repo settings
 │   └── SKILL.md
-└── audit-diff/
+├── audit-diff/            # second, independent review of a diff
+│   └── SKILL.md
+└── verify/                # runtime verification recipe — a skeleton to fill per project
     └── SKILL.md
 ```
 
@@ -141,8 +145,9 @@ live example this template ships — a `PostToolUse` hook on `Edit|Write` runnin
 The hook scripts themselves live in `project-template/.claude/hooks/`:
 
 - **`lint-on-edit.sh`** — reads JSON on stdin, extracts `tool_input.file_path`, and runs
-  `uv run ruff check --fix` on it if it's a `.py` file. Guards on `jq`/`uv` being present
-  and always exits 0 — advisory only, never blocks the session.
+  `uv run ruff check --fix` on a `.py` file, or eslint + prettier on a file under
+  `frontend/` when its `node_modules` exists. Guards on `jq`/`uv` being present and
+  always exits 0 — advisory only, never blocks the session.
 - **`warn-non-anthropic.sh`** — `SessionStart` hook; if `$ANTHROPIC_BASE_URL` is set,
   prints a warning that this session is not on the native Anthropic endpoint, so an audit
   shouldn't run here (see "Provider switcher" below).
@@ -155,6 +160,22 @@ The hook scripts themselves live in `project-template/.claude/hooks/`:
 | `PostToolUse` | After a tool runs | Lint after a file edit |
 | `SessionStart` | Session starts | Check environment, surface reminders |
 | `Stop` | Agent finishes | Remind to run `make check` |
+
+### 5. Subagents — cheap, scoped helpers
+
+`project-template/.claude/agents/` ships three definitions on `model: haiku`, each with a
+tool allowlist and a turn cap:
+
+| Agent | Does | Never |
+|-------|------|-------|
+| `scout` | Read-only lookup: `path:line` answers under 20 lines | edits, recommendations |
+| `test-runner` | Runs `make check`, returns exit status + a per-stage digest | fixes anything |
+| `doc-updater` | Mechanical Markdown edits whose content is already decided | code, config, commits |
+
+The main session keeps design and every code change; the mechanical steps go to a small
+model. `haiku` resolves through `ANTHROPIC_DEFAULT_HAIKU_MODEL`, so on a third-party
+endpoint it is that provider's small model. The built-in `Explore` inherits the main
+model — `scout` is for when a cheap answer is enough.
 
 **Pre-commit vs. Claude hooks:**
 - Pre-commit blocks **`git commit`** — works independently of any agent.
@@ -172,18 +193,23 @@ The hook scripts themselves live in `project-template/.claude/hooks/`:
 
 The script copies `project-template/` into `<target-dir>` (never overwriting files already
 there), copies the requested rule modules from `rules-library/` into `.claude/rules/`
-(always including `_LEVELS.md`), removes the `_PUT_MODULES_HERE.txt` placeholder, and runs
-`git init` if needed. It does **not** run `make install` itself — a fresh target has no
-`pyproject.toml` yet.
+(always including `_LEVELS.md`), removes the `_PUT_MODULES_HERE.txt` placeholder, recreates
+the `.agents/skills` symlink, and runs `git init` if needed. It does **not** run
+`make install` itself.
 
 Finish by hand in `<target-dir>`:
-1. Fill in the `CLAUDE.md` TODOs — project description, active modules, architecture
-   divergences, commands.
-2. Review `.github/workflows/ci.yml` — add service containers (Postgres, Redis, ...) if the
-   project needs one; the template ships a single `check` job (`checkout` → `setup-uv` →
-   `uv sync --all-extras` → `make check`) and nothing project-specific.
-3. Review `.claude/settings.json` — `permissions.allow`/`deny` for this project.
-4. `make install && make install-hooks`.
+1. Fill in the `AGENTS.md` TODOs — project description, active modules, architecture,
+   commands, verification matrix — and `pyproject.toml` (`[project] name`, dependencies
+   via `uv add`).
+2. `make install && make install-hooks` — the first install creates `uv.lock`; commit it,
+   CI installs with `uv sync --locked`.
+3. Review `.github/workflows/ci.yml` — uncomment the Postgres `services:` block if tests
+   need a database, the `frontend` job once `frontend/` exists; the template ships
+   `backend`, `audit` and `docker` jobs with least-privilege permissions, concurrency,
+   timeouts and SHA-pinned actions, plus `.github/dependabot.yml` to keep the pins fresh.
+4. Review `.claude/settings.json` — `permissions.allow`/`deny` for this project.
+5. Push the scaffold before feature code, confirm the run is green by command, then set
+   the ruleset on `main` (`/workflow-scaffolding`, step 8).
 
 ---
 
@@ -246,7 +272,7 @@ deduplicating docs.
 
 **Think of the agent as a junior developer with good onboarding:**
 
-- `CLAUDE.md` = onboarding doc: stack, commands, architecture, prohibitions.
+- `AGENTS.md` = onboarding doc: stack, commands, architecture, verification matrix.
 - Rules = coding standards: what to do in each situation.
 - Skills = playbooks: how to run a specific operation.
 - Hooks = CI on steroids: automatic checks after every action.
