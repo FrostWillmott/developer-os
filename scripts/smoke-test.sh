@@ -11,25 +11,25 @@ fail() {
   exit 1
 }
 
-# --list matches the modules on disk.
-expected="$(find "$ROOT/rules-library" -maxdepth 1 -name '*.md' ! -name '_LEVELS.md' \
-  -exec basename {} .md \; | sort)"
-actual="$("$ROOT/new-project.sh" --list | sort)"
-[[ "$expected" == "$actual" ]] || fail "--list differs from rules-library/"
+# The template ships exactly the modules in rules-library/ (including _LEVELS).
+lib="$(find "$ROOT/rules-library" -maxdepth 1 -name '*.md' -exec basename {} \; | sort)"
+template="$(find "$ROOT/project-template/.claude/rules" -maxdepth 1 -name '*.md' -exec basename {} \; | sort)"
+[[ "$lib" == "$template" ]] || fail "template .claude/rules differs from rules-library/"
 
-# Every module is listed in the README module table.
+# Every catalog module (all but _LEVELS) is listed in the README module table.
 while IFS= read -r module; do
   grep -q "^| \`$module.md\` |" "$ROOT/README.md" || fail "$module.md missing from README module table"
-done <<<"$expected"
+done <<<"$(find "$ROOT/rules-library" -maxdepth 1 -name '*.md' ! -name '_LEVELS.md' -exec basename {} .md \; | sort)"
 
-# Fresh target: template copied, _LEVELS plus requested modules, placeholder gone.
+# Fresh target: template copied wholesale, no placeholder.
 fresh="$WORK/fresh"
-"$ROOT/new-project.sh" "$fresh" python-core testing >/dev/null
+"$ROOT/new-project.sh" "$fresh" >/dev/null
 [[ -f "$fresh/ruff.toml" ]] || fail "fresh target has no ruff.toml"
 [[ -f "$fresh/Makefile" ]] || fail "fresh target has no Makefile"
 [[ -d "$fresh/.git" ]] || fail "fresh target is not a git repo"
+[[ ! -e "$fresh/.claude/rules/_PUT_MODULES_HERE.txt" ]] || fail "placeholder still present"
 rules="$(find "$fresh/.claude/rules" -type f -exec basename {} \; | sort | tr '\n' ' ')"
-[[ "$rules" == "_LEVELS.md python-core.md testing.md " ]] || fail "unexpected rules: $rules"
+[[ "$rules" == "$(echo "$lib" | tr '\n' ' ')" ]] || fail "unexpected rules: $rules"
 
 # Target that already configures ruff in pyproject.toml gets no ruff.toml.
 inherited="$WORK/inherited"
@@ -40,7 +40,7 @@ printf '[tool.ruff]\nline-length = 100\n' >"$inherited/pyproject.toml"
 
 # Re-running never overwrites an existing file.
 echo "local edit" >"$fresh/CLAUDE.md"
-"$ROOT/new-project.sh" "$fresh" python-core >/dev/null 2>&1
+"$ROOT/new-project.sh" "$fresh" >/dev/null 2>&1
 [[ "$(cat "$fresh/CLAUDE.md")" == "local edit" ]] || fail "re-run overwrote CLAUDE.md"
 
 echo "smoke test passed"
