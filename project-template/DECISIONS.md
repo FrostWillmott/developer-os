@@ -1,7 +1,7 @@
 # Decisions
 
 Append-only log of non-obvious choices — not a changelog of every commit.
-Newest entry at the top. See `documentation.md` in the rules-library for the
+Newest entry at the top. See `.claude/rules/documentation.md` for the
 convention. Don't edit past entries; if a decision is reversed, add a new one
 that supersedes it.
 
