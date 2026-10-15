@@ -41,6 +41,18 @@ step.
   as at most a short pointer to it — don't maintain the same information in
   both places.
 
+## Proof of work  [PREFER]
+- When the project has acceptance criteria (a spec, a task with "expected
+  behaviour" bullets), the README "State" table is the proof: one row per
+  criterion with the proving test's name and its status, and "not proven" for
+  a criterion without a test — never a dropped row.
+- A runtime check of a change (the `verify` skill) is recorded as a dated
+  report, `docs/verification-<date>.md`, with the PASS / FAIL / BLOCKED / SKIP
+  verdict per flow and the captured output; the next run starts from it.
+- When the work is handed over (to a reviewer, a client, the next iteration),
+  write `docs/handover.md`: what is done, what is not, where each deliverable
+  lives, and how to reproduce the checks. A reader should not need the chat.
+
 ## Escape hatch
 - "Unless stated otherwise" means: a line in the project's CLAUDE.md opting
   out (e.g. "no DECISIONS.md — decisions live in ADRs under `docs/adr/`"), or

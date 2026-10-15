@@ -98,6 +98,13 @@ done
 
 rm -f "$TARGET_DIR/.claude/rules/_PUT_MODULES_HERE.txt"
 
+# .agents/skills is a symlink in the template (find -type f skips it): recreate
+# it so agents other than Claude Code find the skills at the conventional path.
+if [[ ! -e "$TARGET_DIR/.agents/skills" ]]; then
+  mkdir -p "$TARGET_DIR/.agents"
+  ln -s ../.claude/skills "$TARGET_DIR/.agents/skills"
+fi
+
 if [[ ! -d "$TARGET_DIR/.git" ]]; then
   git -C "$TARGET_DIR" init -q
 fi
@@ -105,8 +112,11 @@ fi
 cat <<EOF
 
 Done. Next steps in $TARGET_DIR:
-  1. Fill in the TODOs in CLAUDE.md (project description, active modules, commands).
-  2. Review .github/workflows/ci.yml — add service containers if the project needs them.
-  3. Review .claude/settings.json — permissions.allow/deny for this project.
-  4. cd $TARGET_DIR && make install && make install-hooks
+  1. Fill in the TODOs in AGENTS.md (project, active modules, architecture, commands)
+     and pyproject.toml ([project] name, dependencies via \`uv add\`).
+  2. cd $TARGET_DIR && make install && make install-hooks   # creates uv.lock — commit it
+  3. Review .github/workflows/ci.yml (Postgres service block, frontend job) and
+     .claude/settings.json (permissions.allow/deny) for this project.
+  4. Push the scaffold before feature code and confirm the run is green by command;
+     then the ruleset on main — /workflow-scaffolding, step 8.
 EOF
