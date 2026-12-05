@@ -8,13 +8,13 @@ This repo is a "Developer OS" — a single source of truth for AI agent rules an
 
 Two deliverables:
 - **`rules-library/`** — canonical rule modules for Claude Code. Each `.md` file is a self-contained convention set for a specific concern (Python, FastAPI, testing, etc.). Rule levels (`[MUST]`, `[MUST-UNLESS]`, `[PREFER]`) are defined in `_LEVELS.md`.
-- **`project-template/`** — a starter kit to copy into a new repo. Contains a ready-to-use `Makefile`, `ruff.toml`, `.pre-commit-config.yaml`, and `.claude/rules/` scaffold with a `CLAUDE.md` template.
+- **`project-template/`** — a starter kit to copy into a new repo: `AGENTS.md` (primary agent file; `CLAUDE.md` includes it and adds Claude Code specifics), `.claude/` with rules scaffold, skills, subagents and hooks, `Makefile`, `pyproject.toml`, `ruff.toml`, `.pre-commit-config.yaml`, CI + Dependabot, `Dockerfile` + `docker-compose.yml`.
 
 ## How to use this repo
 
 **Starting a new project:**
 Run `./new-project.sh <dir> [modules...]` from this repo, then fill in the generated
-`CLAUDE.md`: project description, active modules, architecture divergences, commands.
+`AGENTS.md`: project description, active modules, architecture, commands, verification matrix.
 
 **Adding or editing a rule module:**
 - Edit or add a file under `rules-library/`. Keep each file focused on one concern.
@@ -27,5 +27,5 @@ Canonical list lives in [`README.md`](README.md), "Rule modules" section — don
 
 ## Git
 
-- Do not add AI-tool references, co-author lines, or "generated with" notes to commit messages.
+- Agent use is not hidden: session links and tool references in commit messages are fine when they help a reader. Skip co-author trailers.
 - Personal tool files go in `.git/info/exclude`, not `.gitignore`.
