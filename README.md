@@ -30,19 +30,22 @@ See [`rules-library/_LEVELS.md`](rules-library/_LEVELS.md) for the full definiti
 ## Quick start
 
 ```bash
-./new-project.sh <target-dir> [module ...]
+./new-project.sh <target-dir>
 ```
 
-Copies the project skeleton (`project-template/`) and the rule modules you pick
-from `rules-library/` into a new or existing repo. Never overwrites files already
-there — safe to re-run.
+Copies the project skeleton (`project-template/`), including the full rule
+catalog under `.claude/rules/`, into a new or existing repo. It does not accept a
+module list; remove the rule files that don't apply. Existing files are never
+overwritten, so it is safe to re-run.
 
 ```bash
-./new-project.sh my-project python-core testing documentation
-./new-project.sh --list   # see available modules
+./new-project.sh my-project
 ```
 
-Then fill in the TODOs in the generated `AGENTS.md` and run `make install`.
+The starter includes a `GET /health` endpoint and test, giving backend CI and the
+Dockerfile valid entry points before feature implementation. Fill in the TODOs in
+the generated `AGENTS.md`, remove unused `.claude/rules/*.md` files, then run
+`make install` to create `uv.lock` before pushing the scaffold.
 
 ---
 
@@ -50,7 +53,7 @@ Then fill in the TODOs in the generated `AGENTS.md` and run `make install`.
 
 ```
 developer-os/
-├── new-project.sh           ← roll the template + chosen rule modules into a repo
+├── new-project.sh           ← roll the template + full rule catalog into a repo
 ├── Makefile                 ← make check: this repo's own lint + smoke test (CI runs it)
 ├── scripts/smoke-test.sh    ← exercises new-project.sh against throwaway targets
 ├── docs/
@@ -78,7 +81,8 @@ developer-os/
 
 ## Rule modules
 
-Copy only the modules the project needs. Absent file = rule not applied.
+The template ships every module. Keep only the modules the project needs by
+deleting the rest from its `.claude/rules/` directory; absent file = rule not applied.
 
 | Module | When to apply |
 |---|---|

@@ -7,7 +7,10 @@ version = "0.1.0"
 # The floor this code supports, not the version it runs on — that is
 # `.python-version` (read by uv locally and in CI; the Dockerfile tag follows it).
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+]
 
 [dependency-groups]
 # Every tool a Makefile target invokes through `uv run` is declared here —
@@ -39,6 +42,7 @@ exclude = ["^frontend/", "^\\.venv/"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 # Tests import the `app` package; if the project is not installed as a package,
 # the repo root has to be on sys.path.
 pythonpath = ["."]

@@ -13,8 +13,11 @@ Two deliverables:
 ## How to use this repo
 
 **Starting a new project:**
-Run `./new-project.sh <dir> [modules...]` from this repo, then fill in the generated
-`AGENTS.md`: project description, active modules, architecture, commands, verification matrix.
+Run `./new-project.sh <dir>` from this repo. It copies the full rule catalog into
+`.claude/rules/`; remove modules that don't apply, then fill in the generated
+`AGENTS.md`: project description, architecture, commands, and verification matrix.
+The starter `GET /health` endpoint and test give backend CI and Docker valid entry
+points before feature implementation.
 
 **Adding or editing a rule module:**
 - Edit or add a file under `rules-library/`. Keep each file focused on one concern.
