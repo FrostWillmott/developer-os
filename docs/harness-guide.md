@@ -171,9 +171,10 @@ The hook scripts themselves live in `project-template/.claude/hooks/`:
 ```
 
 The script copies `project-template/` into `<target-dir>` (never overwriting files already
-there), copies the requested rule modules from `rules-library/` into `.claude/rules/`
-(always including `_LEVELS.md`), removes the `_PUT_MODULES_HERE.txt` placeholder, and runs
-`git init` if needed. It does **not** run `make install` itself — a fresh target has no
+there), except for the `_PUT_MODULES_HERE.txt` scaffold placeholder, which is not copied.
+It copies the requested rule modules from `rules-library/` into `.claude/rules/` (always
+including `_LEVELS.md`) and runs `git init` if needed. An existing file at the placeholder
+path is left untouched. It does **not** run `make install` itself — a fresh target has no
 `pyproject.toml` yet.
 
 Finish by hand in `<target-dir>`:

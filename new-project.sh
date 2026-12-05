@@ -58,6 +58,7 @@ mkdir -p "$TARGET_DIR"
 # Skip editor/tool junk that isn't part of the template proper.
 while IFS= read -r -d '' src; do
   rel="${src#"$TEMPLATE_DIR"/}"
+  [[ "$rel" == ".claude/rules/_PUT_MODULES_HERE.txt" ]] && continue
   dest="$TARGET_DIR/$rel"
   if [[ -e "$dest" ]]; then
     echo "warning: $rel already exists in target — skipping" >&2
@@ -95,8 +96,6 @@ for module in "_LEVELS" "${MODULES[@]}"; do
   fi
   cp "$src" "$dest"
 done
-
-rm -f "$TARGET_DIR/.claude/rules/_PUT_MODULES_HERE.txt"
 
 if [[ ! -d "$TARGET_DIR/.git" ]]; then
   git -C "$TARGET_DIR" init -q
